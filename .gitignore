@@ -11,3 +11,8 @@ DESIGN.md
 .impeccable/
 .taste-skill/
 .serena/
+
+# docs allowlist: only these may live in docs/
+docs/*
+!docs/ARCHITECTURE.md
+!docs/CHANGELOG.md

@@ -1,10 +1,6 @@
 .DS_Store
 node_modules/
 
-# Local AI-assistant configuration
-.claude/
-CLAUDE.md
-
 # Design-tool records (not served on the public site)
 PRODUCT.md
 DESIGN.md
@@ -18,3 +14,13 @@ docs/*
 !docs/CHANGELOG.md
 !docs/plans/
 !docs/adr/
+
+# Env files, agent scrap, personal config and tool state (guard.sh blocks committing these)
+.env*
+*.db
+.work/
+.superpowers/
+CLAUDE.local.md
+.claude/settings.local.json
+.claude/worktrees/
+.claude/launch.json

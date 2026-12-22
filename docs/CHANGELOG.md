@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-21 - Shared Claude settings and Stop hook
+- Why: `CLAUDE.md` and `.claude/` were git-ignored, so agents working from a fresh clone never loaded `AGENTS.md`.
+- Added `CLAUDE.md`, `.claude/settings.json` and a Stop hook that checks local links and files.
+- Added `_config.yml` so GitHub Pages does not publish `CLAUDE.md`. The page itself is unchanged.
+- `.gitignore` covers env files, scrap and personal agent files itself instead of relying on a global ignore file.
+
 ## 2026-11-28 — openGym added
 - Added the openGym iPhone app to Projects.
 

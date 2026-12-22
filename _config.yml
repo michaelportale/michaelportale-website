@@ -1,0 +1,3 @@
+# GitHub Pages renders every Markdown file as a public page unless it is excluded here.
+exclude:
+  - CLAUDE.md

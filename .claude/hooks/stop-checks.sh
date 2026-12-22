@@ -3,22 +3,33 @@
 # exists. Exit 2 sends Claude back to fix it.
 set -u
 
-command -v jq >/dev/null 2>&1 || { echo "stop checks skipped: install jq (brew install jq)" >&2; exit 0; }
-[ "$(jq -r '.stop_hook_active // false' 2>/dev/null)" = "true" ] && exit 0
+command -v jq >/dev/null 2>&1 || { echo '{"systemMessage":"Stop checks skipped: install jq (brew install jq)"}'; exit 0; }
+active=$(jq -r '.stop_hook_active // false' 2>/dev/null)
+
+# A failure blocks once per turn. The next stop checks again but only warns, so this cannot loop.
+# finish shows the user what still fails or was skipped: stderr stays hidden when a hook exits 0.
+warning=""
+warn() { echo "$1" >&2; warning="$warning${warning:+; }$1"; }
+finish() { [ -z "$warning" ] || jq -cn --arg m "Stop checks: $warning" '{systemMessage: $m}'; exit 0; }
+fail() {
+  { echo "Stop check failed: $1. Last 40 lines:"; printf '%s\n' "$2" | tail -n 40; } >&2
+  [ "$active" = true ] || exit 2
+  warn "$1 still failing, and Claude stopped anyway. Any later checks did not run"
+  finish
+}
 
 cd "${CLAUDE_PROJECT_DIR:-$(dirname "$0")/../..}" || exit 0
 
 # Diffing against HEAD alone would skip a change committed before Stop.
 if ! base=$(git merge-base HEAD origin/main 2>/dev/null); then
   base=HEAD
-  echo "stop checks: no origin/main merge base, checking uncommitted changes only" >&2
+  warn "no origin/main merge base, checking uncommitted changes only"
 fi
 # Changed files that still exist, committed or not, whose path matches the pattern.
 changed() {
   { git diff --name-only "$base"; git ls-files --others --exclude-standard; } 2>/dev/null |
     grep -E "$1" | sort -u | while IFS= read -r f; do [ -f "$f" ] && printf '%s\n' "$f"; done
 }
-fail() { { echo "Stop check failed: $1. Last 40 lines:"; printf '%s\n' "$2" | tail -n 40; } >&2; exit 2; }
 
 if [ -n "$(changed '\.(html|css|svg|png)$')$(git diff --name-only --diff-filter=D "$base" 2>/dev/null)" ]; then
   out=$(python3 - 2>&1 <<'PY'
@@ -54,4 +65,4 @@ sys.exit(bool(bad))
 PY
   ) || fail "local links" "$out"
 fi
-exit 0
+finish

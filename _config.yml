@@ -1,3 +1,6 @@
 # GitHub Pages renders every Markdown file as a public page unless it is excluded here.
 exclude:
+  - AGENTS.md
   - CLAUDE.md
+  - README.md
+  - docs/

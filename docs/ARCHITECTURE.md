@@ -25,4 +25,4 @@ None at runtime. Content is hand-written HTML; the browser loads the page, the s
 ## Agent tooling
 - `CLAUDE.md` imports `AGENTS.md`, so Claude Code and other agents read the same rules. `_config.yml` keeps it off the published site.
 - `.claude/settings.json` (shared) allows the local server and normal git commands and denies force-pushes, force-adds and reads of env files. Personal overrides go in the git-ignored `.claude/settings.local.json`.
-- `Stop` runs `.claude/hooks/stop-checks.sh`: when the branch changes the site, every local file and `#anchor` the page uses must exist. A failure goes back to Claude.
+- `Stop` runs `.claude/hooks/stop-checks.sh`: when the branch changes the site, every local file and `#anchor` the page uses must exist. A failure goes back to Claude once. If it still fails on the next stop, or a check was skipped, the user sees a warning.
